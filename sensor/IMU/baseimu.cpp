@@ -3,8 +3,8 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 
-#define I2C_SDA 8
-#define I2C_SCL 9
+#define I2C_SDA 6
+#define I2C_SCL 7
 //creates global object called mpu that can be used to access the sensor's functions and data
 Adafruit_MPU6050 mpu;
 
