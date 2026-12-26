@@ -5,7 +5,7 @@
 
 #define I2C_SDA 8
 #define I2C_SCL 9
-
+//creates global object called mpu that can be used to access the sensor's functions and data
 Adafruit_MPU6050 mpu;
 
 void setup() {
@@ -14,7 +14,7 @@ void setup() {
   
   // Initialize I2C on ESP32-C3 pins
   Wire.begin(I2C_SDA, I2C_SCL);
-  Wire.setClock(400000);
+  Wire.setClock(400000); // 400 kHz which is fast mode for irc communcations
 
   if (!mpu.begin()) {
     Serial.println("Failed to find IMU chip. Check wiring!");
@@ -23,15 +23,16 @@ void setup() {
     }
   }
 
-  mpu.setAccelerometerRange(MPU6050_RANGE_8_G);
-  mpu.setGyroRange(MPU6050_RANGE_500_DEG);
-  mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+  mpu.setAccelerometerRange(MPU6050_RANGE_8_G); //sets the max acceleration to -/+ 8g, 1g= 9.8m/s^2 (changeable)
+  mpu.setGyroRange(MPU6050_RANGE_500_DEG); //max measureable rotation speed -/+ 500 degrees/sec
+  mpu.setFilterBandwidth(MPU6050_BAND_21_HZ); //21 Hz filter bandwidth 
 }
 
 void loop() {
-  sensors_event_t a, g, temp;
-  mpu.getEvent(&a, &g, &temp);
+  sensors_event_t a, g, temp; //declares 3 empty data containers for a=acceleration, g=gyroscope, temp=temperature
+  mpu.getEvent(&a, &g, &temp); //fills the containers with data from the sensor
 
+// linear acceleration along x, y, z axes in m/s^2 and angular velocity along x, y, z axes in rad/s
   Serial.print("Accel (m/s^2) X: "); Serial.print(a.acceleration.x);
   Serial.print(" Y: "); Serial.print(a.acceleration.y);
   Serial.print(" Z: "); Serial.println(a.acceleration.z);
