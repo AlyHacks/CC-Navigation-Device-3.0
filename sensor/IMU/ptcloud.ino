@@ -32,9 +32,9 @@ void setup(){
   for (int i = 0; i < Samples; i++){
     sensors_event_t a,g,temp;
     mpu.getEvent(&a, &g, &temp);
-    offsetX += a.acceleration.x;
-    offsetY += a.acceleration.y;
-    offsetZ += a.acceleration.z;
+    offsetX += g.gyro.x;
+    offsetY += g.gyro.y;
+    offsetZ += g.gyro.z;
     delay(5);
 
   }
@@ -54,9 +54,9 @@ void loop(){
   Serial.print(" Y: "); Serial.print(a.acceleration.y);
   Serial.print(" Z: "); Serial.println(a.acceleration.z);
 
-  Serial.print("Gyro (rad/s)  X: "); Serial.print(g.gyro.x);
-  Serial.print(" Y: "); Serial.print(g.gyro.y);
-  Serial.print(" Z: "); Serial.println(g.gyro.z);
+  Serial.print("Gyro (rad/s)  X: "); Serial.print(g.gyro.x-offsetX);
+  Serial.print(" Y: "); Serial.print(g.gyro.y-offsetY);
+  Serial.print(" Z: "); Serial.println(g.gyro.z-offsetZ);
 
   delay(100);
 }
