@@ -53,9 +53,9 @@ void setup(){
 void loop(){
   sensors_event_t a, g, temp; //declares 3 empty data containers for a=acceleration, g=gyroscope, temp=temperature
   mpu.getEvent(&a, &g, &temp); //fills the containers with data from the sensor
-  unsigned long now = micros();
+  unsigned long now = micros(); // current time in microseconds
   float dt = (now - lastTime)/1000000.0; // convert microseconds to seconds
-  lastTime = micros();
+  lastTime = now; //repeating the process for next loop
 
   float rateX = g.gyro.x - offsetX;
   float rateY = g.gyro.y - offsetY;
@@ -82,5 +82,5 @@ void loop(){
   Serial.print(" Y: "); Serial.print(angleY);
   Serial.print(" Z: "); Serial.println(angleZ);
 
-  delay(100);
+  delay(10);
 }
