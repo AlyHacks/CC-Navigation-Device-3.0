@@ -9,6 +9,8 @@
 Adafruit_MPU6050 mpu;
 
 float offsetX = 0, offsetY = 0, offsetZ = 0;
+float angelX = 0, angelY = 0, angelZ = 0;
+unsigned long lastTime = 0;
 
 void setup(){
 
@@ -28,6 +30,7 @@ void setup(){
   mpu.setGyroRange(MPU6050_RANGE_500_DEG); //max measureable rotation speed -/+ 500 degrees/sec
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ); //21 Hz filter bandwidth 
 
+//calibration for gyro offsets, BOARD MUST BE STILL -- baseline is 0 if still
   const int Samples = 500;
   for (int i = 0; i < Samples; i++){
     sensors_event_t a,g,temp;
@@ -43,6 +46,8 @@ void setup(){
   offsetX /= Samples;
   offsetY /= Samples;
   offsetZ /= Samples;
+
+  lastTime = micros();
 }
 
 void loop(){
