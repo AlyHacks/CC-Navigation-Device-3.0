@@ -61,9 +61,13 @@ void loop(){
   float rateY = g.gyro.y - offsetY;
   float rateZ = g.gyro.z - offsetZ;
 
-  angleX += rateX * dt;
-  angleY += rateY * dt;
-  angleZ += rateZ * dt;
+  angleRX += rateX * dt;
+  angleRY += rateY * dt;
+  angleRZ += rateZ * dt;
+
+  angleX = angleRX*RAD_TO_DEG;
+  angleY = angleRY*RAD_TO_DEG;
+  angleZ = angleRZ*RAD_TO_DEG;
 
 // linear acceleration along x, y, z axes in m/s^2 and angular velocity along x, y, z axes in rad/s
   Serial.print("Accel (m/s^2) X: "); Serial.print(a.acceleration.x);
