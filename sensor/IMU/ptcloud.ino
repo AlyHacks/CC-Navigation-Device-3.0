@@ -9,7 +9,7 @@
 Adafruit_MPU6050 mpu;
 
 float offsetX = 0, offsetY = 0, offsetZ = 0;
-float angelX = 0, angelY = 0, angelZ = 0;
+float angleX = 0, angelY = 0, angelZ = 0;
 unsigned long lastTime = 0;
 
 void setup(){
@@ -56,14 +56,27 @@ void loop(){
   unsigned long now = micros();
   float dt = (now - lastTime)/1000000.0; // convert microseconds to seconds
   lastTime = micros();
+
+  float rateX = g.gyro.x - offsetX;
+  float rateY = g.gyro.y - offsetY;
+  float rateZ = g.gyro.z - offsetZ;
+
+  angleX += rateX * dt;
+  angleY += rateY * dt;
+  angleZ += rateZ * dt;
+
 // linear acceleration along x, y, z axes in m/s^2 and angular velocity along x, y, z axes in rad/s
   Serial.print("Accel (m/s^2) X: "); Serial.print(a.acceleration.x);
   Serial.print(" Y: "); Serial.print(a.acceleration.y);
   Serial.print(" Z: "); Serial.println(a.acceleration.z);
 
-  Serial.print("Gyro (rad/s)  X: "); Serial.print(g.gyro.x-offsetX);
-  Serial.print(" Y: "); Serial.print(g.gyro.y-offsetY);
-  Serial.print(" Z: "); Serial.println(g.gyro.z-offsetZ);
+  Serial.print("Gyro (rad/s)  X: "); Serial.print(rateX);
+  Serial.print(" Y: "); Serial.print(rateY);
+  Serial.print(" Z: "); Serial.println(rateZ);
+
+  Serial.print("Angle (rad)   X: "); Serial.print(angleX);
+  Serial.print(" Y: "); Serial.print(angleY);
+  Serial.print(" Z: "); Serial.println(angleZ);
 
   delay(100);
 }
