@@ -13,7 +13,7 @@ unsigned long endRange;
 unsigned long range;
 bool movingCloser = false;
 std::vector<int> distanceHistory;
-int maxHistorySize = 6;
+int maxHistorySize = 5;
 int closerCount = 0;
 
 
@@ -120,7 +120,7 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
     bool movingCloser = false;
     int closerCount = 0;
   //if the distances are decreasnig by 5 then movingCloser is true, otherwise false
-    if (distanceHistory.size() >= 4) {
+    if (distanceHistory.size() >= 3) {
       for (size_t i = 1; i < distanceHistory.size(); ++i) {
         if (distanceHistory[i] <= distanceHistory[i - 1] - 10) {
             closerCount++;
