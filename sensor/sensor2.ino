@@ -126,7 +126,7 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
   //if the distances are decreasnig by 5 then movingCloser is true, otherwise false
     if (distanceHistory.size() >= 3) {
       for (size_t i = 1; i < distanceHistory.size(); ++i) {
-        if (distanceHistory[i] <= distanceHistory[i - 1] - 10) {
+        if (distanceHistory[i] <= distanceHistory[i - 1] - 7) {
             closerCount++;
             if (closerCount >= 3) {
                 movingCloser = true;
@@ -176,7 +176,6 @@ DistanceData minDistance(){
   }
   return{};
 }
-
 
 void checkDistance(DistanceData &distData, bool movingCloser){
   if (distData.minimum <= 300){
@@ -262,8 +261,6 @@ void checkDistance(DistanceData &distData, bool movingCloser){
 
 }
 }
-
-
 
 void loop() {
   
