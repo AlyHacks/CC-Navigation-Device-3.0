@@ -172,30 +172,31 @@ DistanceData minDistance(){
         }
 
     }
-    return {minimum, minColumn};
+    return {minimum, minColumn, true};
   }
+  return{};
 }
 
 
 void checkDistance(DistanceData &distData, bool movingCloser) {
-  if (minimum <= 300){
-    if (minColumn >= 0 && minColumn <= 2) {
-        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
+  if (distData.minimum <= 300){
+    if (distData.minColumn >= 0 && distData.minColumn <= 2) {
+        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       
       if (result != ESP_OK) {
         Serial.println("Error sending the data to 1");
       }
-    } else if (minColumn >= 5 && minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+    } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result2 != ESP_OK) {
         Serial.println("Error sending the data to 2");
       }
 
-    } else if (minColumn >= 3 && minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+    } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
+        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result1 != ESP_OK) {
         Serial.println("Error sending the data to 1");
@@ -204,9 +205,9 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
         Serial.println("Error sending the data to 2");
       }
       }
-  } else if (movingCloser && minimum > 300 && minimum < 1000) { 
-      if (minColumn >= 0 && minColumn <= 2) {
-        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
+  } else if (movingCloser && distData.minimum > 300 && distData.minimum < 1000) { 
+      if (distData.minColumn >= 0 && distData.minColumn <= 2) {
+        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       
       if (result != ESP_OK) {
@@ -214,16 +215,16 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
       }
     }
       
-      else if (minColumn >= 5 && minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+      else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result2 != ESP_OK) {
         Serial.println("Error sending the data to 2");
       }
 
-      } else if (minColumn >= 3 && minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+      } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
+        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
         if (result1 != ESP_OK) {
           Serial.println("Error sending the data to 1");
@@ -235,24 +236,24 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
 
   }
     } else {
-      minimum = 1000000; //reset minimum if not moving closer
-      if (minColumn >= 0 && minColumn <= 2) {
-            esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
+      distData.minimum = 1000000; //reset minimum if not moving closer
+      if (distData.minColumn >= 0 && distData.minColumn <= 2) {
+            esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
           
           
       if (result != ESP_OK) {
         Serial.println("Error sending the data to 1");
       }
-      } else if (minColumn >= 5 && minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+      } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result2 != ESP_OK) {
         Serial.println("Error sending the data to 2");
       }
 
-    } else if (minColumn >= 3 && minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+    } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
+        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result1 != ESP_OK) {
         Serial.println("Error sending the data to 1");
@@ -263,7 +264,7 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
     }
 
 }
-}
+
 
 
 void loop() {
@@ -292,6 +293,6 @@ void loop() {
       movingCloser = false; // No valid minimum found, reset movingCloser
   }
 
-  checkDistance();
+  checkDistance(distData, movingCloser);
   }
 }
