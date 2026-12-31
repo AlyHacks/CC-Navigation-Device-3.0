@@ -139,17 +139,35 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
 }
 
 void checkDistance(){
-  if (minimum < 500){
-    esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
-    esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+  if (minimum <= 300){
+    if (minColumn >= 0 && minColumn <= 2) {
+        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
       
-    if (result1 != ESP_OK) {
-      Serial.println("Error sending the data to 1");
+      
+      if (result != ESP_OK) {
+        Serial.println("Error sending the data to 1");
+      }
     }
-    if (result2 != ESP_OK) {
-      Serial.println("Error sending the data to 2");
-    }
-  } else if (movingCloser && minimum > 500 && minimum < 1000) { 
+      
+      else if (minColumn >= 5 && minColumn <= 7) {
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+      
+      if (result2 != ESP_OK) {
+        Serial.println("Error sending the data to 2");
+      }
+
+      else if (minColumn >= 3 && minColumn <= 4) {
+        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
+        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+      
+      if (result1 != ESP_OK) {
+        Serial.println("Error sending the data to 1");
+      }
+      if (result2 != ESP_OK) {
+        Serial.println("Error sending the data to 2");
+      }
+      }
+  } else if (movingCloser && minimum > 300 && minimum < 1000) { 
       if (minColumn >= 0 && minColumn <= 2) {
         esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
       
