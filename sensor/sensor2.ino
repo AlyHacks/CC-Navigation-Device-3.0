@@ -117,7 +117,7 @@ void setup() {
 }
 
 void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) {
-    bool movingCloser = false;
+    movingCloser = false;
     int closerCount = 0;
   //if the distances are decreasnig by 5 then movingCloser is true, otherwise false
     if (distanceHistory.size() >= 3) {
