@@ -147,16 +147,14 @@ void checkDistance(){
       if (result != ESP_OK) {
         Serial.println("Error sending the data to 1");
       }
-    }
-      
-      else if (minColumn >= 5 && minColumn <= 7) {
+    } else if (minColumn >= 5 && minColumn <= 7) {
         esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
       
       if (result2 != ESP_OK) {
         Serial.println("Error sending the data to 2");
       }
 
-      else if (minColumn >= 3 && minColumn <= 4) {
+    } else if (minColumn >= 3 && minColumn <= 4) {
         esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
         esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
       
