@@ -139,6 +139,7 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
 }
 
 void checkDistance(){
+  minimum, minColumn = minDistance();
   if (minimum <= 300){
     if (minColumn >= 0 && minColumn <= 2) {
         esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
@@ -227,10 +228,7 @@ void checkDistance(){
 }
 
 
-void loop() {
-  //startRange = millis();
-
-  //Poll sensor for new data
+void minDistance(){
   if (sensor.isDataReady()) {
 
     int minColumn = -1; 
@@ -257,21 +255,31 @@ void loop() {
           }
         }
 
-        if (minColumn != -1) {
-            if (distanceHistory.size() >= maxHistorySize) {
-                distanceHistory.erase(distanceHistory.begin());
-                distanceHistory.push_back(minimum);
-            } if (distanceHistory.size() < maxHistorySize) {
-                distanceHistory.push_back(minimum);
-            }
-            checkDistanceHistory(distanceHistory, movingCloser); 
-        } else {
-            distanceHistory.clear(); // Clear history if no valid minimum found
-            movingCloser = false; // No valid minimum found, reset movingCloser
-        }
+    }
+    return minimum, minColumn;
+  }
 
-        checkDistance();
- 
+void loop() {
+  //startRange = millis();
+
+  //Poll sensor for new data
+
+
+  if (minColumn != -1) {
+      if (distanceHistory.size() >= maxHistorySize) {
+          distanceHistory.erase(distanceHistory.begin());
+          distanceHistory.push_back(minimum);
+      } if (distanceHistory.size() < maxHistorySize) {
+          distanceHistory.push_back(minimum);
+      }
+      checkDistanceHistory(distanceHistory, movingCloser); 
+  } else {
+      distanceHistory.clear(); // Clear history if no valid minimum found
+      movingCloser = false; // No valid minimum found, reset movingCloser
+  }
+
+  checkDistance();
+
 }
   }
 }
