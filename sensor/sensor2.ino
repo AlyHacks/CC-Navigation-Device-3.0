@@ -178,7 +178,7 @@ DistanceData minDistance(){
 }
 
 
-void checkDistance(DistanceData &distData, bool movingCloser) {
+void checkDistance(DistanceData &distData, bool movingCloser){
   if (distData.minimum <= 300){
     if (distData.minColumn >= 0 && distData.minColumn <= 2) {
         esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
@@ -213,9 +213,7 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
       if (result != ESP_OK) {
         Serial.println("Error sending the data to 1");
       }
-    }
-      
-      else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
+    } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
         esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
       if (result2 != ESP_OK) {
@@ -234,35 +232,35 @@ void checkDistance(DistanceData &distData, bool movingCloser) {
         }
       }
 
-  }
-    } else {
+  } else {
       distData.minimum = 1000000; //reset minimum if not moving closer
       if (distData.minColumn >= 0 && distData.minColumn <= 2) {
             esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
           
           
-      if (result != ESP_OK) {
-        Serial.println("Error sending the data to 1");
-      }
+        if (result != ESP_OK) {
+          Serial.println("Error sending the data to 1");
+        }
       } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      if (result2 != ESP_OK) {
-        Serial.println("Error sending the data to 2");
-      }
+          esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
+        
+        if (result2 != ESP_OK) {
+          Serial.println("Error sending the data to 2");
+        }
 
-    } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
+      } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
         esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
         esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       
-      if (result1 != ESP_OK) {
-        Serial.println("Error sending the data to 1");
+        if (result1 != ESP_OK) {
+          Serial.println("Error sending the data to 1");
+        }
+        if (result2 != ESP_OK) {
+          Serial.println("Error sending the data to 2");
+        }
       }
-      if (result2 != ESP_OK) {
-        Serial.println("Error sending the data to 2");
-      }
-    }
 
+}
 }
 
 
