@@ -138,6 +138,39 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
 
 }
 
+void minDistance(){
+  if (sensor.isDataReady()) {
+
+    int minColumn = -1; 
+
+    int minimum = 1000000; //fake value to be replaced in the minimum logic
+    
+    if (sensor.getRangingData(&results)) {
+      //Read distance data into array
+      //The ST library returns the data transposed from zone mapping shown in datasheet
+      //Pretty-print data with increasing y, decreasing x to reflect reality
+
+      
+        for (int y = 0 ; y <= imageWidth * (imageWidth - 1) ; y += imageWidth) {
+          for (int x = imageWidth - 1 ; x >= 0 ; x--) {
+
+            int idx = x + y;
+            int distance = results.distance_mm[idx];
+            int status = results.target_status[idx];
+
+            if (status == 5 && distance > 0 && distance < minimum) {
+              minimum = distance;
+              minColumn = x;
+            }
+          }
+        }
+
+    }
+    return minimum, minColumn;
+  }
+}
+
+
 void checkDistance(){
   minimum, minColumn = minDistance();
   if (minimum <= 300){
@@ -228,36 +261,7 @@ void checkDistance(){
 }
 
 
-void minDistance(){
-  if (sensor.isDataReady()) {
 
-    int minColumn = -1; 
-
-    int minimum = 1000000; //fake value to be replaced in the minimum logic
-    
-    if (sensor.getRangingData(&results)) {
-      //Read distance data into array
-      //The ST library returns the data transposed from zone mapping shown in datasheet
-      //Pretty-print data with increasing y, decreasing x to reflect reality
-
-      
-        for (int y = 0 ; y <= imageWidth * (imageWidth - 1) ; y += imageWidth) {
-          for (int x = imageWidth - 1 ; x >= 0 ; x--) {
-
-            int idx = x + y;
-            int distance = results.distance_mm[idx];
-            int status = results.target_status[idx];
-
-            if (status == 5 && distance > 0 && distance < minimum) {
-              minimum = distance;
-              minColumn = x;
-            }
-          }
-        }
-
-    }
-    return minimum, minColumn;
-  }
 
 void loop() {
   //startRange = millis();
