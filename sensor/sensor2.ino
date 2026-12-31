@@ -29,6 +29,7 @@ int imageWidth = 0;
 struct DistanceData {
     int minimum = 1000000;
     int minColumn = -1;
+    bool newData = false;
 };
 
 uint8_t broadcastAddress1[] = {0xAC, 0x27, 0x6E, 0x7E, 0xA3, 0xA8};
@@ -38,11 +39,10 @@ esp_now_peer_info_t peerInfo;
 
 // callback when data is sent
 void OnDataSent(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
-  /*
-  //temporarily removed for heatmap printing
+
   Serial.print("\r\nLast Packet Send Status:\t");
   Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
-  */
+  
 }
  
 void setup() {
@@ -150,6 +150,7 @@ DistanceData minDistance(){
     int minimum = 1000000; //fake value to be replaced in the minimum logic
     
     if (sensor.getRangingData(&results)) {
+      newData = true;
       //Read distance data into array
       //The ST library returns the data transposed from zone mapping shown in datasheet
       //Pretty-print data with increasing y, decreasing x to reflect reality
@@ -267,8 +268,6 @@ void checkDistance(){
 }
 
 
-
-
 void loop() {
   
   DistanceData distData = minDistance();
@@ -277,9 +276,12 @@ void loop() {
   //startRange = millis();
 
   //Poll sensor for new data
+  if (!distData.newData) {
+    return; // No new data available, exit the loop early
+  }
 
-
-  if (minColumn != -1) {
+  else{
+    if (minColumn != -1) {
       if (distanceHistory.size() >= maxHistorySize) {
           distanceHistory.erase(distanceHistory.begin());
           distanceHistory.push_back(minimum);
@@ -293,5 +295,5 @@ void loop() {
   }
 
   checkDistance();
-
+  }
 }
