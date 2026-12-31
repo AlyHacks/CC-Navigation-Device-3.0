@@ -25,7 +25,11 @@ VL53L5CX_ResultsData results;
 
 int imageResolution = 0; 
 int imageWidth = 0;
-int minColumn = 0;
+
+struct DistanceData {
+    int minimum = 1000000;
+    int minColumn = -1;
+};
 
 uint8_t broadcastAddress1[] = {0xAC, 0x27, 0x6E, 0x7E, 0xA3, 0xA8};
 uint8_t broadcastAddress2[] = {0xAC, 0x27, 0x6E, 0xFA, 0xDB, 0xC8};
@@ -138,7 +142,7 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
 
 }
 
-minDistance(){
+DistanceData minDistance(){
   if (sensor.isDataReady()) {
 
     int minColumn = -1; 
@@ -166,13 +170,15 @@ minDistance(){
         }
 
     }
-    return minimum, minColumn;
+    return {minimum, minColumn};
   }
 }
 
 
 void checkDistance(){
-  minimum, minColumn = minDistance();
+  DistanceData distData = minDistance();
+  int minimum = distData.minimum;
+  int minColumn = distData.minColumn;
   if (minimum <= 300){
     if (minColumn >= 0 && minColumn <= 2) {
         esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
@@ -265,7 +271,9 @@ void checkDistance(){
 
 void loop() {
   
-  minimum, minColumn = minDistance();
+  DistanceData distData = minDistance();
+  int minimum = distData.minimum;
+  int minColumn = distData.minColumn;
   //startRange = millis();
 
   //Poll sensor for new data
