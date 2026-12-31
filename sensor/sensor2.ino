@@ -150,7 +150,8 @@ DistanceData minDistance(){
     int minimum = 1000000; //fake value to be replaced in the minimum logic
     
     if (sensor.getRangingData(&results)) {
-      newData = true;
+      DistanceData distData;
+      distData.newData = true;
       //Read distance data into array
       //The ST library returns the data transposed from zone mapping shown in datasheet
       //Pretty-print data with increasing y, decreasing x to reflect reality
