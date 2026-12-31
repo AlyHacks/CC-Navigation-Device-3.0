@@ -264,6 +264,8 @@ void checkDistance(){
 
 
 void loop() {
+  
+  minimum, minColumn = minDistance();
   //startRange = millis();
 
   //Poll sensor for new data
