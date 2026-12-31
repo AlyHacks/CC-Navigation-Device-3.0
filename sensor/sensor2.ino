@@ -138,7 +138,7 @@ void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) 
 
 }
 
-void minDistance(){
+minDistance(){
   if (sensor.isDataReady()) {
 
     int minColumn = -1; 
