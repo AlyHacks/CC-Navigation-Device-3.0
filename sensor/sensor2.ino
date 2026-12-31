@@ -191,9 +191,7 @@ void loop() {
       if (result2 != ESP_OK) {
         Serial.println("Error sending the data to 2");
       }
-    }
-
-    if (movingCloser && minimum > 500 && minimum < 1000) { 
+    } else if (movingCloser && minimum > 500 && minimum < 1000) { 
         if (minColumn >= 0 && minColumn <= 2) {
           esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
         
