@@ -61,33 +61,20 @@ void loop() {
   Serial.println(received_minimum);
 
   if (obstacleDetected) {
+  static unsigned long lastSeen = 0;
+  static bool seen = false;
+  const unsigned long HOLD = 500;   // ms, smooths over brief dropouts
 
-    unsigned long interval;
+  if (obstacleDetected) {
+    lastSeen = currentMillis;
+    seen = true;
+  }
 
-    if (buzzerOn) {
-      interval = ontime;
-    } else {
-      interval = currentMinimum;
-    }
-
-    if (!previousObstacleDetected) { //buzzer is currently OFF
-      digitalWrite(BUZZER_PIN, HIGH);
-      buzzerOn = true;
-      lastStateChange = currentMillis;
-    }
-    
-    else if (currentMillis - lastStateChange >= interval) { //buzzer is currently ON
-
-      buzzerOn = !buzzerOn;
-
-      digitalWrite(BUZZER_PIN, buzzerOn ? HIGH : LOW);
-
-      lastStateChange = currentMillis;
-
-    }
+  bool lightOn = seen && (currentMillis - lastSeen < HOLD);
+  digitalWrite(BUZZER_PIN, lightOn ? HIGH : LOW);
+}   // end of loop()
 
   
-  }
 
     //buzzer is currently OFF
 
