@@ -55,7 +55,7 @@ void setup() {
   esp_wifi_set_ps(WIFI_PS_NONE);
   esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
 
-  Wire.begin(I2C_SDA, I2C_SCL);
+  Wire.begin();
   Wire.setClock(400000);
 
   //Serial.println('Range'+ range1);
