@@ -178,7 +178,7 @@ DistanceData minDistance(){
 }
 
 void checkDistance(DistanceData &distData, bool movingCloser){
-  if (distData.minimum <= 300){
+  if (distData.minimum <= 300 && distData.minimum > 3){
     if (distData.minColumn >= 0 && distData.minColumn <= 2) {
         esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
       

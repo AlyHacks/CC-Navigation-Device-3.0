@@ -5,51 +5,44 @@
 #include <SparkFun_VL53L5CX_Library.h>
 #include <math.h>
 #include <vector>
-//#include <iostream>
-//#include <algorithm>
 
-unsigned long startRange;
-unsigned long endRange;
-unsigned long range;
 bool movingCloser = false;
 std::vector<int> distanceHistory;
-int maxHistorySize = 5;
-int closerCount = 0;
-
-
-#define I2C_SDA D4
-#define I2C_SCL D5
+const size_t maxHistorySize = 5;
 
 SparkFun_VL53L5CX sensor;
 VL53L5CX_ResultsData results;
 
-int imageResolution = 0; 
+int imageResolution = 0;
 int imageWidth = 0;
 
 struct DistanceData {
-    int minimum = 1000000;
-    int minColumn = -1;
-    bool newData = false;
+  int minimum = 1000000;
+  int minColumn = -1;
+  bool newData = false;
 };
 
-uint8_t broadcastAddress1[] = {0xE8, 0xF6, 0x0A, 0x11, 0x74, 0x54};
-uint8_t broadcastAddress2[] = {0xE8, 0xF6, 0x0A, 0x11, 0x74, 0x54};
+// MAC address of your one receiver board
+uint8_t broadcastAddress[] = {0xE8, 0xF6, 0x0A, 0x11, 0x74, 0x54};
 
 esp_now_peer_info_t peerInfo;
 
 // callback when data is sent
 void OnDataSent(const wifi_tx_info_t *tx_info, esp_now_send_status_t status) {
-
   Serial.print("\r\nLast Packet Send Status:\t");
   Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Delivery Success" : "Delivery Fail");
-  
 }
- 
+
+// print the problem and stop, so loop() never runs with a half-finished setup
+void halt(const char *message) {
+  Serial.println(message);
+  while (1) delay(1000);
+}
+
 void setup() {
-  // Init Serial Monitor
   Serial.begin(115200);
   delay(1000);
- 
+
   // Set device as a Wi-Fi Station
   WiFi.mode(WIFI_STA);
   esp_wifi_set_ps(WIFI_PS_NONE);
@@ -58,236 +51,105 @@ void setup() {
   Wire.begin();
   Wire.setClock(400000);
 
-  //Serial.println('Range'+ range1);
+  if (esp_now_init() != ESP_OK) halt("Error initializing ESP-NOW");
 
-  // Init ESP-NOW
-  if (esp_now_init() != ESP_OK) {
-    Serial.println("Error initializing ESP-NOW");
-    return;
-  }
-
-  // Once ESPNow is successfully Init, we will register for Send CB to
-  // get the status of Trasnmitted packet
   esp_now_register_send_cb(OnDataSent);
-  
-  // Register peer 1
+
+  // Register the one peer
   memset(&peerInfo, 0, sizeof(peerInfo));
-  memcpy(peerInfo.peer_addr, broadcastAddress1, 6);
-  peerInfo.channel = 1;  
-  peerInfo.encrypt = false;
-         
-  if (esp_now_add_peer(&peerInfo) != ESP_OK){
-    Serial.println("Failed to add peer 1");
-    return;
-  }
-//register peer 2
-  memset(&peerInfo, 0, sizeof(peerInfo));
-  memcpy(peerInfo.peer_addr, broadcastAddress2, 6);
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
   peerInfo.channel = 1;
   peerInfo.encrypt = false;
-  if (esp_now_add_peer(&peerInfo) != ESP_OK){
-    Serial.println("Failed to add peer 2");
-    return;
-  }
 
-
-  Serial.println(sensor.getAddress());
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) halt("Failed to add peer");
 
   Serial.println("Initializing sensor board. This can take up to 10s. Please wait.");
 
-  if (sensor.begin() == false) {
-    Serial.println(F("Sensor not found - check your wiring. Freezing"));
-    return;
-  }
+  if (!sensor.begin()) halt("Sensor not found - check your wiring. Freezing");
 
-  sensor.setResolution(8*8); //Enable all 64 pads
+  sensor.setResolution(8 * 8);
 
-  //set measurement frequency
   if (sensor.setRangingFrequency(10)) {
     Serial.print("Ranging frequency: ");
     Serial.println(sensor.getRangingFrequency());
   } else {
     Serial.println("Failed to set ranging frequency.");
   }
-  
-  imageResolution = sensor.getResolution(); //Query sensor for current resolution - either 4x4 or 8x8
-  imageWidth = int(sqrt(imageResolution)); //Calculate printing width
+
+  imageResolution = sensor.getResolution();
+  imageWidth = int(sqrt(imageResolution));
 
   sensor.startRanging();
-
-  //Serial.print("sensor has started ranging.");
-
-
 }
 
-void checkDistanceHistory(std::vector<int> distanceHistory, bool& movingCloser) {
-    movingCloser = false;
-    int closerCount = 0;
-  //if the distances are decreasnig by 5 then movingCloser is true, otherwise false
-    if (distanceHistory.size() >= 3) {
-      for (size_t i = 1; i < distanceHistory.size(); ++i) {
-        if (distanceHistory[i] <= distanceHistory[i - 1] - 7) {
-            closerCount++;
-            if (closerCount >= 3) {
-                movingCloser = true;
-                break;
-            }
-        } else {        
-            closerCount = 0;
-        }
+// movingCloser is true after 3 drops in a row of at least 7 mm
+void checkDistanceHistory(const std::vector<int> &history, bool &closing) {
+  closing = false;
+  int closerCount = 0;
+
+  for (size_t i = 1; i < history.size(); ++i) {
+    if (history[i] <= history[i - 1] - 7) {
+      closerCount++;
+      if (closerCount >= 3) {
+        closing = true;
+        break;
       }
     } else {
-      movingCloser = false; // Not enough data to determine trend
+      closerCount = 0;
     }
-
-}
-
-DistanceData minDistance(){
-  if (sensor.isDataReady()) {
-
-    int minColumn = -1; 
-
-    int minimum = 1000000; //fake value to be replaced in the minimum logic
-    
-    if (sensor.getRangingData(&results)) {
-      DistanceData distData;
-      distData.newData = true;
-      //Read distance data into array
-      //The ST library returns the data transposed from zone mapping shown in datasheet
-      //Pretty-print data with increasing y, decreasing x to reflect reality
-
-      
-        for (int y = 0 ; y <= imageWidth * (imageWidth - 1) ; y += imageWidth) {
-          for (int x = imageWidth - 1 ; x >= 0 ; x--) {
-
-            int idx = x + y;
-            int distance = results.distance_mm[idx];
-            int status = results.target_status[idx];
-
-            if (status == 5 && distance > 0 && distance < minimum) {
-              minimum = distance;
-              minColumn = x;
-            }
-          }
-        }
-
-    }
-    return {minimum, minColumn, true};
   }
-  return{};
 }
 
-void checkDistance(DistanceData &distData, bool movingCloser){
-  if (distData.minimum <= 300){
-    if (distData.minColumn >= 0 && distData.minColumn <= 2) {
-        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      
-      if (result != ESP_OK) {
-        Serial.println("Error sending the data to 1");
-      }
-    } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      if (result2 != ESP_OK) {
-        Serial.println("Error sending the data to 2");
-      }
+DistanceData minDistance() {
+  DistanceData distData;  // newData starts as false
 
-    } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      if (result1 != ESP_OK) {
-        Serial.println("Error sending the data to 1");
-      }
-      if (result2 != ESP_OK) {
-        Serial.println("Error sending the data to 2");
-      }
-      }
-  } else if (movingCloser && distData.minimum > 300 && distData.minimum < 1000) { 
-      if (distData.minColumn >= 0 && distData.minColumn <= 2) {
-        esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      
-      if (result != ESP_OK) {
-        Serial.println("Error sending the data to 1");
-      }
-    } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-      if (result2 != ESP_OK) {
-        Serial.println("Error sending the data to 2");
-      }
+  if (!sensor.isDataReady() || !sensor.getRangingData(&results)) return distData;
 
-      } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-        if (result1 != ESP_OK) {
-          Serial.println("Error sending the data to 1");
-        }
-        if (result2 != ESP_OK) {
-          Serial.println("Error sending the data to 2");
-        }
+  distData.newData = true;
+
+  for (int y = 0; y <= imageWidth * (imageWidth - 1); y += imageWidth) {
+    for (int x = imageWidth - 1; x >= 0; x--) {
+      int distance = results.distance_mm[x + y];
+      int status = results.target_status[x + y];
+
+      if (status == 5 && distance > 0 && distance < distData.minimum) {
+        distData.minimum = distance;
+        distData.minColumn = x;
       }
-
-  } else {
-      distData.minimum = 1000000; //reset minimum if not moving closer
-      if (distData.minColumn >= 0 && distData.minColumn <= 2) {
-            esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-          
-          
-        if (result != ESP_OK) {
-          Serial.println("Error sending the data to 1");
-        }
-      } else if (distData.minColumn >= 5 && distData.minColumn <= 7) {
-          esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-        
-        if (result2 != ESP_OK) {
-          Serial.println("Error sending the data to 2");
-        }
-
-      } else if (distData.minColumn >= 3 && distData.minColumn <= 4) {
-        esp_err_t result1 = esp_now_send(broadcastAddress1, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-        esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
-      
-        if (result1 != ESP_OK) {
-          Serial.println("Error sending the data to 1");
-        }
-        if (result2 != ESP_OK) {
-          Serial.println("Error sending the data to 2");
-        }
-      }
-
+    }
+  }
+  return distData;
 }
+
+void checkDistance(DistanceData &distData, bool closing) {
+  if (distData.minColumn < 0) return;  // no valid reading, send nothing
+
+  bool veryClose = distData.minimum <= 300;
+  bool approaching = closing && distData.minimum < 1000;
+
+  // 1000000 tells the receiver "nothing to alert about"
+  if (!veryClose && !approaching) distData.minimum = 1000000;
+
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&distData.minimum, sizeof(distData.minimum));
+
+  if (result != ESP_OK) Serial.println("Error sending the data");
 }
 
 void loop() {
-  
   DistanceData distData = minDistance();
-  int minimum = distData.minimum;
-  int minColumn = distData.minColumn;
-  //startRange = millis();
 
-  //Poll sensor for new data
-  if (!distData.newData) {
-    return; // No new data available, exit the loop early
-  }
+  if (!distData.newData) return;  // no new frame yet
 
-  else{
-    if (minColumn != -1) {
-      if (distanceHistory.size() >= maxHistorySize) {
-          distanceHistory.erase(distanceHistory.begin());
-          distanceHistory.push_back(minimum);
-      } if (distanceHistory.size() < maxHistorySize) {
-          distanceHistory.push_back(minimum);
-      }
-      checkDistanceHistory(distanceHistory, movingCloser); 
+  if (distData.minColumn != -1) {
+    if (distanceHistory.size() >= maxHistorySize) {
+      distanceHistory.erase(distanceHistory.begin());
+    }
+    distanceHistory.push_back(distData.minimum);
+    checkDistanceHistory(distanceHistory, movingCloser);
   } else {
-      distanceHistory.clear(); // Clear history if no valid minimum found
-      movingCloser = false; // No valid minimum found, reset movingCloser
+    distanceHistory.clear();
+    movingCloser = false;
   }
 
   checkDistance(distData, movingCloser);
-  }
 }
