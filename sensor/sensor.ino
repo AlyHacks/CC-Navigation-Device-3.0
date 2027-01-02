@@ -179,7 +179,7 @@ void loop() {
       }
 */
 
-        if (minColumn >= 0 && minColumn <= 3) {
+        if (minColumn >= 0 && minColumn <= 2) {
           esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
         
         
@@ -188,11 +188,21 @@ void loop() {
         }
       }
         
-        else if (minColumn >= 4 && minColumn <= 7) {
+        else if (minColumn >= 3 && minColumn <= 4) {
           esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
         
         if (result2 != ESP_OK) {
           Serial.println("Error sending the data to 2");
+        }
+
+        else {
+          esp_err_t result2 = esp_now_send(broadcastAddress2, (uint8_t *)&minimum, sizeof(minimum));
+          esp_err_t result = esp_now_send(broadcastAddress1, (uint8_t *)&minimum, sizeof(minimum));
+          if (result != ESP_OK) {
+            Serial.println("Error sending the data to 1");
+          }
+          if (result2 != ESP_OK) {
+            Serial.println("Error sending the data to 2");
         }
 
     }
